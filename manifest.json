@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Audio Capture for Zoom/Meet",
+  "version": "2.1",
+  "description": "Capture audio from Zoom, Google Meet and other browser tabs - saves directly to Downloads",
+  "permissions": [
+    "tabCapture",
+    "activeTab",
+    "storage",
+    "tabs",
+    "downloads"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup-simple.html",
+    "default_icon": {
+      "16": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "audio-processor.js",
+        "audio-capture-handler.js",
+        "recording-page.html",
+        "recording-page.js",
+        "recording-debug.js",
+        "recording-control.html",
+        "recording-control.js",
+        "popup-launcher.js"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

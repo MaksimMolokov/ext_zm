@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Zoom Audio Recorder</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 320px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      }
+
+      h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      .section {
+        margin-bottom: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      button {
+        width: 100%;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      #enableMicBtn {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+      }
+
+      #enableMicBtn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      }
+
+      #enableMicBtn::before {
+        content: '🎤';
+        font-size: 18px;
+      }
+
+      #openControlBtn {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        font-size: 16px;
+        padding: 16px 20px;
+      }
+
+      #openControlBtn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      }
+
+      #openControlBtn::before {
+        content: '●';
+        font-size: 24px;
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+
+      #quickStopBtn {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        font-size: 16px;
+        padding: 16px 20px;
+      }
+
+      #quickStopBtn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      }
+
+      #quickStopBtn::before {
+        content: '■';
+        font-size: 20px;
+      }
+
+      #helpBtn {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+      }
+
+      #helpBtn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      }
+
+      #helpBtn::before {
+        content: 'ℹ️';
+        font-size: 18px;
+      }
+
+      .label {
+        font-size: 11px;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+
+      .recording-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        background: #f1f5f9;
+        border-radius: 8px;
+        margin-bottom: 16px;
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #64748b;
+      }
+
+      .status-dot.ready {
+        background: #10b981;
+      }
+
+      .status-dot.recording {
+        background: #ef4444;
+        animation: blink 1s ease-in-out infinite;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+      }
+
+      .status-text {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1a202c;
+      }
+
+      .recording-info {
+        display: none;
+        background: #fef3c7;
+        border-left: 3px solid #f59e0b;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+      }
+
+      .recording-info.active {
+        display: block;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        margin-bottom: 6px;
+        color: #78350f;
+      }
+
+      .info-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .info-label {
+        font-weight: 600;
+      }
+
+      .footer {
+        margin-top: 16px;
+        text-align: center;
+        font-size: 11px;
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>🎙️ Zoom Audio Recorder</h2>
+
+      <!-- Status Indicator -->
+      <div class="status-indicator">
+        <span class="status-dot ready" id="statusDot"></span>
+        <span class="status-text" id="statusText">Ready</span>
+      </div>
+
+      <!-- Recording Info (shown when recording) -->
+      <div class="recording-info" id="recordingInfo">
+        <div class="info-row">
+          <span class="info-label">Duration:</span>
+          <span id="duration">00:00</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Source:</span>
+          <span id="source">-</span>
+        </div>
+      </div>
+
+      <!-- Microphone Setup Section -->
+      <div class="section">
+        <div class="label">Microphone Access</div>
+        <button id="enableMicBtn">Enable Microphone</button>
+      </div>
+
+      <!-- Recording Controls Section -->
+      <div class="section">
+        <div class="label">Recording Controls</div>
+        <div class="recording-controls">
+          <button id="openControlBtn">Start Recording</button>
+          <button id="quickStopBtn" style="display: none;">Stop Recording</button>
+        </div>
+      </div>
+
+      <!-- Help Section -->
+      <div class="section">
+        <div class="label">Information</div>
+        <button id="helpBtn">How to Use</button>
+      </div>
+
+      <div class="footer">
+        WebM · Opus · 128 kbps
+      </div>
+    </div>
+    <script src="popup-launcher.js"></script>
+  </body>
+</html>
